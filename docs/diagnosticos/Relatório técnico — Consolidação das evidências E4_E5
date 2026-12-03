@@ -1,0 +1,268 @@
+# Relatório técnico — Consolidação das evidências E4/E5
+## POC Selenium Grid + Taurus — Execução paralela de sessões PAE
+
+**Projeto:** seleniumBlazerMeter  
+**Ambiente:** `loadtester-lab` — Debian 13.6, VMware ESXi 7.0 U2  
+**Recursos da VM:** 2 vCPUs e 4 GB RAM  
+**Componentes relevantes:** Taurus 1.17.1, Selenium Grid 4.48.0, dois Chrome Nodes  
+**Período das campanhas analisadas:** 26 e 27 de novembro de 2026  
+**Etapa do projeto:** E — Pós-execução de testes  
+**Escopo deste relatório:** E4 — Consolidação de evidências; E5 — Auditoria de resultados e indicadores
+
+---
+
+## 1. Objetivo
+
+Consolidar as evidências das execuções paralelas independentes das sessões PAE A e B, correlacionando:
+
+- Estado funcional registrado pelo Pytest no arquivo `PyTestExecutor.ldjson`;
+- Percentuais de sucesso e falha apresentados pelo Taurus;
+- Percentis de tempo de resposta;
+- Duração total das execuções;
+- Consistência entre o resultado funcional, o KPI e o código de saída do Taurus.
+
+O objetivo é registrar o que foi efetivamente demonstrado, identificar inconsistências e delimitar o que ainda precisa ser validado antes da homologação.
+
+## 2. Arquitetura e modalidade de execução
+
+Foram utilizadas duas execuções independentes do Taurus:
+
+- Processo A: execução do teste `test_sessao_pae_a`;
+- Processo B: execução do teste `test_sessao_pae_b`.
+
+Cada processo executa seu próprio Pytest com `-n 1`, utilizando o Selenium Grid para obter uma sessão WebDriver.
+
+Essa modalidade deve ser distinguida da execução de um único Taurus com Pytest-xdist `-n 2`. Os registros históricos mostram problemas internos do runner na modalidade xdist, que não devem ser confundidos com os resultados das execuções independentes A/B.
+
+## 3. Inventário das campanhas paralelas
+
+Foram analisadas seis campanhas, totalizando doze amostras funcionais: seis da sessão A e seis da sessão B.
+
+| Campanha | Data/hora aproximada | Sessão A | Sessão B | Resultado funcional |
+|---|---|---:|---:|---|
+| `zsyEsrhK` | 26/11 — 16:58 | PASSED | PASSED | 2 aprovadas |
+| `0sAaMTjr` | 27/11 — 09:13 | BROKEN | BROKEN | 2 quebradas |
+| `9rLKcRVV` | 27/11 — 09:24 | PASSED | PASSED | 2 aprovadas |
+| `fODJyBTx` | 27/11 — 10:22 | PASSED | PASSED | 2 aprovadas |
+| `gGSdsNMn` | 27/11 — 10:40 | PASSED | PASSED | 2 aprovadas |
+| `AVOjMet9` | 27/11 — 11:21 | PASSED | PASSED | 2 aprovadas |
+
+**Consolidação funcional:**
+
+- 5 das 6 campanhas tiveram as duas sessões aprovadas.
+- 10 das 12 amostras foram registradas como `PASSED`.
+- 2 das 12 amostras foram registradas como `BROKEN`.
+- A campanha `0sAaMTjr` apresenta divergência entre o LDJSON e o relatório final do Taurus.
+
+Esses números são descritivos do conjunto analisado. Não constituem uma estimativa estatística de confiabilidade ou disponibilidade do sistema.
+
+## 4. Resultados de tempo e percentis
+
+Os valores abaixo foram extraídos da seção `Percentiles` dos arquivos `bzt.log`.
+
+| Campanha | Sessão | P50 (s) | P90 (s) | P95 (s) | P99 (s) | P100 (s) |
+|---|---|---:|---:|---:|---:|---:|
+| `zsyEsrhK` | A | 266,240 | 266,240 | 266,240 | 266,240 | 266,240 |
+| `zsyEsrhK` | B | 263,936 | 263,936 | 263,936 | 263,936 | 263,936 |
+| `0sAaMTjr` | A | 108,992 | 108,992 | 108,992 | 108,992 | 108,992 |
+| `0sAaMTjr` | B | 109,696 | 109,696 | 109,696 | 109,696 | 109,696 |
+| `9rLKcRVV` | A | 169,600 | 169,600 | 169,600 | 169,600 | 169,600 |
+| `9rLKcRVV` | B | 169,600 | 169,600 | 169,600 | 169,600 | 169,600 |
+| `fODJyBTx` | A | 153,216 | 153,216 | 153,216 | 153,216 | 153,216 |
+| `fODJyBTx` | B | 180,480 | 180,480 | 180,480 | 180,480 | 180,480 |
+| `gGSdsNMn` | A | 176,128 | 176,128 | 176,128 | 176,128 | 176,128 |
+| `gGSdsNMn` | B | 212,608 | 212,608 | 212,608 | 212,608 | 212,608 |
+| `AVOjMet9` | A | 334,336 | 334,336 | 334,336 | 334,336 | 334,336 |
+| `AVOjMet9` | B | 334,080 | 334,080 | 334,080 | 334,080 | 334,080 |
+
+### 4.1 Interpretação estatística
+
+Cada processo Taurus produziu apenas uma amostra funcional. Por esse motivo, os percentis P50, P90, P95, P99 e P100 aparecem com o mesmo valor em cada processo.
+
+Isso não representa uma distribuição de tempos obtida a partir de múltiplas observações. Os percentis são apresentados pelo Taurus, mas não permitem avaliar adequadamente a dispersão, a cauda da distribuição ou a estabilidade dos tempos.
+
+Os valores também não devem ser interpretados automaticamente como latência HTTP ou tempo puro de resposta da aplicação PAE. São os tempos de resposta reportados pelo Taurus para as amostras funcionais.
+
+### 4.2 Duração registrada no LDJSON
+
+A duração total da amostra funcional é um indicador distinto do valor de percentil apresentado pelo Taurus.
+
+| Campanha | Duração A (s) | Duração B (s) |
+|---|---:|---:|
+| `zsyEsrhK` | 266,275 | 264,029 |
+| `0sAaMTjr` | 109,055 | 109,736 |
+| `9rLKcRVV` | 169,679 | 169,696 |
+| `fODJyBTx` | 153,224 | 180,534 |
+| `gGSdsNMn` | 176,151 | 212,620 |
+| `AVOjMet9` | 334,416 | 334,320 |
+
+A diferença entre a duração total da amostra e o valor exibido no percentil deve ser preservada na documentação. Não se deve substituir um indicador pelo outro.
+
+## 5. Auditoria da inconsistência BROKEN versus KPI
+
+### 5.1 Evidência observada
+
+Na campanha `0sAaMTjr`, os arquivos LDJSON registraram:
+
+- Sessão A: `status=BROKEN`;
+- Sessão B: `status=BROKEN`;
+- `error_msg=null` nas duas amostras.
+
+Entretanto, os relatórios `bzt.log` apresentaram:
+
+- Sessão A: `status=OK`, `succ=100.00%`;
+- Sessão B: `status=OK`, `succ=100.00%`;
+- `Samples count: 1, 0.00% failures` em cada processo;
+- `Done performing with code: 0`.
+
+### 5.2 Causa técnica identificada
+
+A análise do leitor de amostras do Taurus identificou o seguinte comportamento:
+
+1. O `LoadSamplesReader` reconhece o estado `BROKEN`.
+2. O estado é convertido em código de resposta `500`.
+3. O campo de erro utilizado na amostra é obtido de `error_msg`.
+4. Quando `error_msg` está nulo, o campo de erro da amostra também fica nulo.
+5. O `KPISet.add_sample()` contabiliza a amostra como sucesso quando o campo de erro é nulo.
+
+Assim, uma amostra funcionalmente `BROKEN`, mas sem mensagem de erro, pode ser contabilizada como sucesso no KPI.
+
+**Conclusão:** o relatório não está refletindo corretamente o estado funcional do LDJSON nessa situação. O problema está na conversão da amostra em indicadores, e não no cálculo matemático dos percentis.
+
+### 5.3 Correção candidata
+
+Foi avaliada isoladamente, em cópia temporária do pacote Taurus, uma lógica de fallback para amostras `FAILED` e `BROKEN`:
+
+- utilizar `error_msg`, quando disponível;
+- caso contrário, utilizar `error_trace`;
+- se ambos estiverem ausentes, gerar uma mensagem indicativa do estado funcional.
+
+A cópia temporária do leitor, integrada ao `KPISet` instalado, passou em cinco testes isolados:
+
+- BROKEN sem detalhes de erro;
+- BROKEN com mensagem de erro;
+- FAILED com trace e sem mensagem;
+- PASSED;
+- SKIPPED.
+
+A instalação original do Taurus não foi alterada nesse procedimento.
+
+**Limitação:** os testes isolados não equivalem a uma validação de integração completa com o Taurus, relatórios consolidados e execução real.
+
+## 6. Auditoria do código de saída
+
+Também foram observadas execuções em que o teste funcional terminou como `FAILED`, com `TimeoutException`, e o relatório Taurus reconheceu 100% de falhas, mas o processo Taurus terminou com código zero.
+
+Esse comportamento demonstra que o código de saída do Taurus, isoladamente, não deve ser utilizado como único critério de aprovação funcional.
+
+Devem ser tratados como indicadores independentes:
+
+1. Estado funcional no LDJSON;
+2. KPI de sucesso/falha apresentado pelo Taurus;
+3. Código de saída do processo Taurus.
+
+A correção da contabilização de `BROKEN` e a propagação do código de saída precisam ser avaliadas separadamente.
+
+## 7. Outras ocorrências técnicas registradas
+
+### 7.1 Falhas de criação de sessão
+
+Em uma campanha anterior, as duas sessões apresentaram `SessionNotCreatedException`, com mensagens relacionadas à indisponibilidade do Chrome e ao encerramento do serviço do driver.
+
+Também foram encontrados registros de pressão de memória no `systemd-journald`.
+
+Essas evidências justificam investigação, mas não comprovam isoladamente que a pressão de memória tenha sido a causa das falhas.
+
+### 7.2 Timeouts funcionais
+
+Outras execuções independentes registraram `TimeoutException` durante a espera por elemento da aplicação PAE.
+
+Nesses casos, as sessões WebDriver foram criadas, e a falha ocorreu posteriormente no fluxo funcional.
+
+Portanto, é importante distinguir falhas de inicialização da sessão Selenium de falhas durante a execução do teste funcional.
+
+### 7.3 Pytest-xdist
+
+Foram registrados erros internos do runner Taurus durante execuções com `-n 2`, incluindo:
+
+`AttributeError: 'NoneType' object has no attribute 'status'`
+
+O problema ocorreu no processamento de relatórios do Pytest pelo runner.
+
+Essa ocorrência deve ser tratada como uma questão distinta da arquitetura com dois processos Taurus independentes, cada um executando Pytest com `-n 1`.
+
+## 8. Limitações da evidência
+
+As campanhas demonstram que a arquitetura conseguiu executar duas sessões PAE independentes em paralelo e obter resultados aprovados em cinco campanhas.
+
+Entretanto, os registros disponíveis não permitem concluir:
+
+- Que a execução paralela é estável em todas as condições;
+- Que o ambiente suporta cargas superiores a duas sessões;
+- Que os tempos observados representam latência isolada da aplicação;
+- Que os percentis representam uma distribuição estatística confiável;
+- Que o defeito de KPI está corrigido na instalação original;
+- Que o código de saída do Taurus representa corretamente todas as falhas funcionais;
+- Que a causa das falhas de criação de sessão foi definitivamente identificada.
+
+Também não há, neste conjunto de resultados, uma correlação temporal consolidada entre cada amostra e CPU, memória, uso de `/dev/shm`, recursos dos containers e métricas do Selenium Grid.
+
+## 9. Avaliação dos critérios da POC
+
+| Critério | Resultado atual | Situação |
+|---|---|---|
+| Dois processos Taurus independentes | Executados simultaneamente | Demonstrado |
+| Duas sessões PAE aprovadas na mesma campanha | Observado em cinco campanhas | Demonstrado |
+| Registro funcional em LDJSON | Disponível | Demonstrado |
+| Relatórios de percentis | Disponíveis, com uma amostra por processo | Parcial |
+| Consistência entre LDJSON e KPI | Divergência identificada | Pendente |
+| Código de saída representando falha funcional | Inconsistência identificada | Pendente |
+| Causa das falhas de sessão | Evidência insuficiente | Pendente |
+| Correlação com recursos do ambiente | Não consolidada para todas as campanhas | Pendente |
+| Homologação da capacidade | Critérios e evidências ainda insuficientes | Não homologado |
+
+## 10. Próximas atividades recomendadas
+
+A sequência recomendada é:
+
+### E4 — Consolidação das evidências
+
+- Preservar os arquivos LDJSON, `pytest.out`, `pytest.err`, `bzt.log`, `taurus-console.log` e configurações efetivas;
+- Relacionar cada processo Taurus à campanha correspondente;
+- Registrar duração, status funcional, KPI e percentis;
+- Preservar os registros de validação visual noVNC dos Chrome Nodes.
+
+### E5 — Auditoria e consistência
+
+- Formalizar o defeito `BROKEN` com `error_msg=null`;
+- Formalizar a inconsistência do código de saída;
+- Manter a correção candidata em ambiente isolado;
+- Planejar teste de integração do leitor com Taurus e seus relatórios;
+- Definir como o resultado funcional será utilizado como critério de aprovação.
+
+### F — Avaliação e homologação
+
+- Definir critérios objetivos de aceitação;
+- Estabelecer quantidade mínima de repetições;
+- Estabelecer limites aceitáveis de falha e tempo;
+- Correlacionar resultados com métricas de CPU, memória, containers e Selenium Grid;
+- Executar somente campanhas formalmente autorizadas;
+- Registrar limitações e pendências antes da homologação.
+
+## 11. Conclusão técnica
+
+A POC demonstrou a viabilidade técnica da execução de duas sessões PAE independentes e simultâneas, cada uma orquestrada por seu próprio processo Taurus.
+
+Cinco das seis campanhas analisadas tiveram as duas sessões registradas como `PASSED` no LDJSON. Esse resultado constitui evidência concreta de funcionamento paralelo no ambiente avaliado.
+
+Por outro lado, foram identificadas inconsistências relevantes na contabilização de amostras `BROKEN` sem mensagem de erro e na relação entre falhas funcionais e código de saída do Taurus. Também existem ocorrências de timeout funcional, falha de criação de sessão e erro interno do runner em execução com xdist.
+
+Dessa forma, a conclusão apropriada nesta etapa é:
+
+**Viabilidade da execução paralela demonstrada; confiabilidade, consistência dos indicadores e homologação ainda pendentes.**
+
+O encerramento da Etapa E depende da preservação e auditoria das evidências. A homologação deverá ocorrer somente após a definição dos critérios de aceitação e a validação das correções e limitações identificadas.
+
+---
+
+**Nota de integridade:** este documento consolida evidências observadas nos arquivos e saídas disponibilizados. Não declara que alterações foram aplicadas ao Taurus instalado, que novas campanhas foram executadas ou que a homologação foi concluída.
