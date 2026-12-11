@@ -1,6 +1,6 @@
 import pytest
 
-from pages.pae_parallel_flow import validar_fluxo_pae
+from applications.pae.pages.pae_parallel_flow import validar_fluxo_pae
 
 
 @pytest.mark.pae_manual_auth

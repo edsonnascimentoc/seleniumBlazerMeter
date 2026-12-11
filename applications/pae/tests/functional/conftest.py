@@ -1,40 +1,50 @@
-import os
+"""Fixtures funcionais específicas do PAE Ambulante."""
 import logging
-
-logger = logging.getLogger(__name__)
-
-LOGIN_URL = os.getenv("PAE_LOGIN_URL", "https://d-paeambulante2025.praiagrande.sp.gov.br/")
-
-def registrar_teardown(driver):
-    try:        logger.info("Registrando encerramento da sessao PAE WebDriver...")
-    except Exception as e:
-        logger.warning(f"Falha ao registrar teardown: {e}")
-
 import os
-import logging
+
 import pytest
 
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
+from applications.pae.config import get_pae_login_url
 
 logger = logging.getLogger(__name__)
 
-GRID_URL = os.getenv(
-    "SELENIUM_GRID_URL",
-    "http://127.0.0.1:4444"
-)
+
+def registrar_teardown(driver):
+    """Registra o encerramento sem impedir a limpeza da sessão."""
+    logger.info("Encerrando sessão WebDriver do PAE.")
+
+
+@pytest.fixture
+def timeout_autenticacao():
+    """Tempo máximo, em segundos, para autenticação manual no Login Único."""
+    raw_value = os.getenv("PAE_AUTH_TIMEOUT_SECONDS", "300")
+    try:
+        timeout = int(raw_value)
+    except ValueError as exc:
+        raise pytest.UsageError(
+            "PAE_AUTH_TIMEOUT_SECONDS deve ser um inteiro positivo."
+        ) from exc
+
+    if timeout <= 0:
+        raise pytest.UsageError(
+            "PAE_AUTH_TIMEOUT_SECONDS deve ser maior que zero."
+        )
+    return timeout
 
 
 @pytest.fixture
 def pae_driver(webdriver_factory):
     """
-    Fixture específica do PAE, utilizando a fábrica compartilhada.
-    Preserva page_load_strategy=none e a URL de login do PAE.
-    """
-    driver = webdriver_factory(page_load_strategy="none")
+    Cria navegador visível para autenticação manual via noVNC.
 
+    A autenticação permanece sob responsabilidade do operador.
+    """
+    driver = webdriver_factory(
+        page_load_strategy="none",
+        headless=False,
+    )
     try:
-        driver.get(LOGIN_URL)
+        driver.get(get_pae_login_url())
         driver.set_window_size(1440, 1000)
         yield driver
     finally:
@@ -43,8 +53,5 @@ def pae_driver(webdriver_factory):
         finally:
             try:
                 driver.quit()
-            except Exception as exc:
-                logger.error(
-                    "Erro ao encerrar WebDriver do PAE: %s",
-                    exc
-                )
+            except Exception:
+                logger.exception("Erro ao encerrar WebDriver do PAE.")

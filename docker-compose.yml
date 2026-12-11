@@ -110,11 +110,17 @@ services:
     init: true
     shm_size: 512mb
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:7900:7900"
     environment:
       SE_EVENT_BUS_HOST: selenium-hub
       SE_EVENT_BUS_PUBLISH_PORT: "4442"
       SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
       SE_NODE_MAX_SESSIONS: "1"
+      SE_START_XVFB: "true"
+      SE_START_VNC: "true"
+      SE_START_NO_VNC: "true"
+      SE_VNC_PASSWORD: ${SE_VNC_PASSWORD:?Defina SE_VNC_PASSWORD no ambiente}
       JAVA_OPTS: "-Xms128m -Xmx384m"
     depends_on:
       selenium-hub:
@@ -130,11 +136,17 @@ services:
     init: true
     shm_size: 512mb
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:7901:7900"
     environment:
       SE_EVENT_BUS_HOST: selenium-hub
       SE_EVENT_BUS_PUBLISH_PORT: "4442"
       SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
       SE_NODE_MAX_SESSIONS: "1"
+      SE_START_XVFB: "true"
+      SE_START_VNC: "true"
+      SE_START_NO_VNC: "true"
+      SE_VNC_PASSWORD: ${SE_VNC_PASSWORD:?Defina SE_VNC_PASSWORD no ambiente}
       JAVA_OPTS: "-Xms128m -Xmx384m"
     depends_on:
       selenium-hub:
