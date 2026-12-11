@@ -1,5 +1,17 @@
 import os
 import logging
+
+logger = logging.getLogger(__name__)
+
+LOGIN_URL = os.getenv("PAE_LOGIN_URL", "https://d-paeambulante2025.praiagrande.sp.gov.br/")
+
+def registrar_teardown(driver):
+    try:        logger.info("Registrando encerramento da sessao PAE WebDriver...")
+    except Exception as e:
+        logger.warning(f"Falha ao registrar teardown: {e}")
+
+import os
+import logging
 import pytest
 
 from selenium import webdriver
