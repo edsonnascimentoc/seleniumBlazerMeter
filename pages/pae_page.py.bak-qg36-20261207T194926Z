@@ -1,0 +1,58 @@
+
+from urllib.parse import urlsplit
+
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+
+class PAEPage:
+    """Validacoes da pagina inicial de selecao de local do PAE."""
+
+    TITULO = (
+        By.XPATH,
+        "//h3[normalize-space()='Informações']"
+    )
+    PAE_HOST = "d-paeambulante2025.praiagrande.sp.gov.br"
+
+    def __init__(self, driver, timeout=90):
+        self.driver = driver
+        self.wait = WebDriverWait(driver, timeout)
+
+    def aguardar_pagina_local(self):
+        self.wait.until(
+            EC.url_contains("/Solicitacao/Local")
+        )
+
+        self.wait.until(
+            EC.visibility_of_element_located(self.TITULO)
+        )
+
+        url = self.driver.current_url
+
+        try:
+            parsed = urlsplit(url)
+            url_valida = (
+                parsed.scheme == "https"
+                and parsed.hostname == self.PAE_HOST
+                and parsed.port in (None, 443)
+                and "/Solicitacao/Local" in parsed.path
+                and parsed.username is None
+                and parsed.password is None
+            )
+        except ValueError:
+            url_valida = False
+
+        if not url_valida:
+            raise AssertionError(
+                f"URL inesperada para a página local do PAE: {url!r}"
+            )
+
+        titulo = self.driver.title
+
+        if "PAE" not in titulo:
+            raise AssertionError(
+                f"Titulo inesperado na pagina PAE: {titulo!r}"
+            )
+
+        return url

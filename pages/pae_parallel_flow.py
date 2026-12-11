@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from pages.login_page import LoginPage
 from pages.portal_page import PortalPage
 from pages.pae_page import PAEPage
@@ -18,6 +20,22 @@ def validar_fluxo_pae(driver, timeout_autenticacao):
     portal.abrir_pae_em_nova_aba()
 
     url_final = pae.aguardar_pagina_local()
-    assert "/Solicitacao/Local" in url_final
-    assert "d-paeambulante2025.praiagrande.sp.gov.br" in url_final
+    parsed = urlsplit(url_final)
+
+    try:
+        url_valida = (
+            parsed.scheme == "https"
+            and parsed.hostname == "d-paeambulante2025.praiagrande.sp.gov.br"
+            and parsed.port in (None, 443)
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.path.rstrip("/") == "/Solicitacao/Local"
+        )
+    except ValueError:
+        url_valida = False
+
+    assert url_valida, (
+        f"URL final inesperada para o PAE: {url_final!r}"
+    )
+
     return url_final
