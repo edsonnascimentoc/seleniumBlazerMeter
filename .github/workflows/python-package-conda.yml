@@ -20,24 +20,43 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest==9.1.1 selenium==4.48.0 flake8
+          python -m pip install pytest==9.1.1 selenium==4.48.0 flake8 PyYAML
 
-      - name: Compile Python test
+      - name: Compile Python sources
         run: |
-          python -m py_compile test_esxi.py
+          python -m compileall -q applications/pae applications/conftest.py
 
       - name: Validate Python code
         run: |
-          python -m flake8 . \
+          python -m flake8 applications/pae applications/conftest.py \
             --count \
             --select=E9,F63,F7,F82 \
             --show-source \
             --statistics
 
-      - name: Validate shell scripts
+      - name: Validate Taurus YAML and modular script path
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          manifest = Path("applications/pae/scenarios/taurus-pae-parallel.yml")
+          data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+          script = Path(data["scenarios"]["pae_parallel_auth"]["script"])
+
+          assert data["execution"][0]["executor"] == "selenium"
+          assert data["execution"][0]["runner"] == "pytest"
+          assert script.is_dir(), f"Diretório de testes não encontrado: {script}"
+          assert list(script.glob("test_*.py")), "Nenhum teste pytest encontrado."
+          print("Taurus YAML e caminho modular PAE válidos.")
+          PY
+
+      - name: Collect PAE tests without executing integration
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pytest --collect-only -q applications/pae/tests/functional
+
+      - name: Validate legacy shell scripts
         run: |
           bash -n check_poc_environment.sh run_pipeline.sh
-
-      - name: Collect pytest tests without executing integration
-        run: |
-          python -m pytest --collect-only -q test_esxi.py

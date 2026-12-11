@@ -1,15 +1,14 @@
-from urllib.parse import urlsplit
-
-from pages.login_page import LoginPage
-from pages.portal_page import PortalPage
-from pages.pae_page import PAEPage
+from applications.pae.config import is_expected_pae_local_url
+from applications.pae.pages.login_page import LoginPage
+from applications.pae.pages.portal_page import PortalPage
+from applications.pae.pages.pae_page import PAEPage
 
 
 def validar_fluxo_pae(driver, timeout_autenticacao):
     """
-    Valida uma sessão autenticada manualmente até a página inicial do PAE.
+    Valida sessão autenticada manualmente até a página inicial do PAE.
 
-    Não lê nem preenche credenciais e não envia solicitações ou cadastros.
+    Não lê/preenche credenciais e não envia solicitações ou cadastros.
     """
     login = LoginPage(driver, timeout=timeout_autenticacao)
     portal = PortalPage(driver, timeout=timeout_autenticacao)
@@ -20,22 +19,7 @@ def validar_fluxo_pae(driver, timeout_autenticacao):
     portal.abrir_pae_em_nova_aba()
 
     url_final = pae.aguardar_pagina_local()
-    parsed = urlsplit(url_final)
-
-    try:
-        url_valida = (
-            parsed.scheme == "https"
-            and parsed.hostname == "d-paeambulante2025.praiagrande.sp.gov.br"
-            and parsed.port in (None, 443)
-            and parsed.username is None
-            and parsed.password is None
-            and parsed.path.rstrip("/") == "/Solicitacao/Local"
-        )
-    except ValueError:
-        url_valida = False
-
-    assert url_valida, (
-        f"URL final inesperada para o PAE: {url_final!r}"
+    assert is_expected_pae_local_url(url_final), (
+        "URL final inesperada para o PAE."
     )
-
     return url_final

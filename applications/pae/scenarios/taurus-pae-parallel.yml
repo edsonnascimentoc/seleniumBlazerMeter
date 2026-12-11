@@ -11,7 +11,7 @@ execution:
 
 scenarios:
   pae_parallel_auth:
-    script: tests/functional/parallel
+    script: applications/pae/tests/functional/parallel
 
 reporting:
   - module: console
