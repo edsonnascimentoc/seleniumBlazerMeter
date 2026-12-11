@@ -116,11 +116,17 @@ services:
       SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
       SE_NODE_MAX_SESSIONS: "1"
       JAVA_OPTS: "-Xms128m -Xmx384m"
+      SE_START_XVFB: "true"
+      SE_START_VNC: "true"
+      SE_START_NO_VNC: "true"
+      SE_NO_VNC_PORT: "7900"
     depends_on:
       selenium-hub:
         condition: service_healthy
     cpus: 0.60
     mem_limit: 900m
+    ports:
+      - "127.0.0.1:17900:7900"
     networks:
       - e03_selenium-grid
 
@@ -136,10 +142,16 @@ services:
       SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
       SE_NODE_MAX_SESSIONS: "1"
       JAVA_OPTS: "-Xms128m -Xmx384m"
+      SE_START_XVFB: "true"
+      SE_START_VNC: "true"
+      SE_START_NO_VNC: "true"
+      SE_NO_VNC_PORT: "7900"
     depends_on:
       selenium-hub:
         condition: service_healthy
     cpus: 0.60
     mem_limit: 900m
+    ports:
+      - "127.0.0.1:17901:7900"
     networks:
       - e03_selenium-grid

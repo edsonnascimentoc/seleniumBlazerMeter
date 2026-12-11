@@ -166,6 +166,32 @@ up{job=~"node-exporter|cadvisor|prometheus"}
 
 ## Configuração e execução
 
+### Acesso aos navegadores remotos (noVNC)
+
+Os dois Chrome Nodes disponibilizam a interface gráfica noVNC por portas
+locais distintas no host `loadtester-lab`:
+
+| Chrome Node | Endereço noVNC no host | Porta interna |
+|---|---|---:|
+| `chrome-node-1` | `http://127.0.0.1:17900/` | 7900 |
+| `chrome-node-2` | `http://127.0.0.1:17901/` | 7900 |
+
+Abra os dois endereços no navegador do próprio host antes da execução
+funcional paralela do PAE. O operador realiza a autenticação manual em
+cada navegador, sem compartilhar credenciais ou sessões.
+
+As portas externas são vinculadas a `127.0.0.1`; portanto, os endereços
+são destinados ao acesso local no host. A porta `7900` permanece como
+porta interna noVNC em cada container. O Selenium Grid continua acessível
+separadamente em `http://127.0.0.1:4444`.
+
+O Grid aloca as sessões aos Nodes disponíveis. Não há fixação garantida
+do processo A ao Node 1 ou do processo B ao Node 2.
+
+A validação operacional dessas portas em 11/12/2026 está registrada em
+[docs/VALIDACAO_NOVNC_2026-12-11.md](docs/VALIDACAO_NOVNC_2026-12-11.md).
+
+
 Arquivos principais na raiz:
 
 - `docker-compose.yml` — Hub, dois Chrome Nodes, Node Exporter, cAdvisor, Prometheus e Grafana.

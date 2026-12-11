@@ -53,6 +53,25 @@ O executável Taurus deve estar no PATH ou ser indicado por BZT_BIN.
 
 ## 5. Execução
 
+### Acesso aos navegadores noVNC
+
+Antes de iniciar os processos Taurus, abra os dois navegadores remotos:
+
+- Chrome Node 1: `http://127.0.0.1:17900/`
+- Chrome Node 2: `http://127.0.0.1:17901/`
+
+Os dois endereços são publicados localmente no host `loadtester-lab`.
+A porta interna noVNC de ambos os containers permanece `7900`.
+
+Mantenha as duas janelas disponíveis e conclua a autenticação manual
+separadamente em cada navegador. O Selenium Grid distribui as sessões
+entre os Nodes disponíveis; a ordem dos processos não determina qual
+Node atenderá cada sessão.
+
+A validação dos endereços e do estado dos Nodes em 11/12/2026 está
+registrada em [VALIDACAO_NOVNC_2026-12-11.md](VALIDACAO_NOVNC_2026-12-11.md).
+
+
 Na raiz do repositório:
 
     chmod +x run_pae_parallel.sh

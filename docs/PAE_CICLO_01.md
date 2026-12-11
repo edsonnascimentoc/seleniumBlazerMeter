@@ -59,6 +59,17 @@ tests/functional/test_acesso_pae.py
 
 Abra o noVNC do Chrome remoto e conclua o Login Único manualmente.
 
+Endereços locais dos navegadores remotos:
+- Chrome Node 1: `http://127.0.0.1:17900/`
+- Chrome Node 2: `http://127.0.0.1:17901/`
+
+A porta interna noVNC de cada container permanece `7900`. Para a
+execução de um único teste, utilize o navegador disponibilizado pelo
+Node que receber a sessão. Na execução paralela, consulte
+[docs/PAE_EXECUCAO_PARALELA.md](PAE_EXECUCAO_PARALELA.md) para abrir
+os dois navegadores.
+
+
 Configurações:
 - `SELENIUM_GRID_URL`: endereço do Selenium Grid.
   Padrão: `http://127.0.0.1:4444`.

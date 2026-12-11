@@ -105,6 +105,22 @@ integralmente essa configuração.
 | cAdvisor | Expõe métricas dos containers |
 | Grafana | Apresenta dashboards e consultas de monitoramento |
 
+#### Acesso noVNC publicado no host
+
+Na validação operacional de 11/12/2026, os dois Chrome Nodes utilizaram
+a porta interna noVNC `7900`, publicada no loopback do host:
+
+| Node | Endereço no host | Mapeamento Docker |
+|---|---|---|
+| `chrome-node-1` | `127.0.0.1:17900` | `127.0.0.1:17900:7900` |
+| `chrome-node-2` | `127.0.0.1:17901` | `127.0.0.1:17901:7900` |
+
+O vínculo em `127.0.0.1` limita o acesso direto ao próprio host.
+Essas portas servem à visualização/interação noVNC; o endpoint WebDriver
+do Selenium Grid permanece separado em `127.0.0.1:4444`.
+
+Evidências da validação: [VALIDACAO_NOVNC_2026-12-11.md](VALIDACAO_NOVNC_2026-12-11.md).
+
 Na rede Docker observada, os endereços eram:
 
 | Componente | Endereço interno |
