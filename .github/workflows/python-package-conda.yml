@@ -59,6 +59,12 @@ jobs:
           print("Taurus YAML, caminho modular PAE e acesso local noVNC válidos.")
           PY
 
+      - name: Run PAE configuration unit tests
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pytest -q applications/pae/tests/unit
+
       - name: Collect PAE tests without executing integration
         env:
           PYTHONPATH: .
