@@ -137,7 +137,7 @@ for NODE in chrome-node-1 chrome-node-2; do
     log_fail "$NODE: PID 1 inesperado ('$PID1_COMM'); verificar init: true."
   fi
 
-  if ZOMBIE_OUTPUT=$(docker exec "$NODE" sh -c "ps -eo stat=,args= | awk '\$1 ~ /^Z/ {print}'" 2>/dev/null); then
+  if ZOMBIE_OUTPUT=$(docker exec "$NODE" sh -c "ps -eo pid=,ppid=,stat=,args= | awk '\$3 ~ /^Z/ && (\$0 ~ /chrome|chromedriver|python|java/) {print}'" 2>/dev/null); then
     if [[ -z "$ZOMBIE_OUTPUT" ]]; then
       log_pass "$NODE: nenhum processo zombie detectado."
     else

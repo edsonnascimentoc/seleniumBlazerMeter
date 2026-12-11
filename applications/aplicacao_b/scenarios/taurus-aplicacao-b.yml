@@ -1,0 +1,22 @@
+
+# Manifesto de Execução da Segunda Aplicação (AUT #2)
+# Prova de reutilização por configuração.
+# Não altera o docker-compose central.
+
+execution:
+  - executor: selenium
+    runner: pytest
+    scenario: aut-b-scenario
+    concurrency: 1
+    iterations: 1
+
+scenarios:
+  aut-b-scenario:
+    script: ../tests/test_aplicacao_b.py
+    variables:
+      AUT_B_URL: "https://httpbin.org/html"
+
+reporting:
+  - module: console
+  - module: final-stats
+
