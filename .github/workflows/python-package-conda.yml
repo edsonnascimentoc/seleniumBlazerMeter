@@ -56,6 +56,7 @@ jobs:
               assert env.get("SE_START_XVFB") == "true"
               assert env.get("SE_START_VNC") == "true"
               assert env.get("SE_START_NO_VNC") == "true"
+              assert env.get("SE_VNC_PASSWORD") == "${SE_VNC_PASSWORD:?Defina SE_VNC_PASSWORD no ambiente}"
           print("Taurus YAML, caminho modular PAE e acesso local noVNC válidos.")
           PY
 

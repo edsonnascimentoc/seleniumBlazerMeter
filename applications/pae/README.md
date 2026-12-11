@@ -13,6 +13,7 @@ Configure as variáveis no ambiente que inicia o runner:
   o destino do cartão e a página `/Solicitacao/Local`.
 - `PAE_AUTH_TIMEOUT_SECONDS`: tempo máximo de autenticação manual em segundos
   (opcional; padrão: `300`).
+- `SE_VNC_PASSWORD`: senha forte para proteger as sessões noVNC dos Chrome Nodes.
 
 Exemplo com valores ilustrativos — substitua pelos endereços aprovados do
 ambiente, sem gravar credenciais ou tokens no repositório:
@@ -21,6 +22,7 @@ ambiente, sem gravar credenciais ou tokens no repositório:
 export PAE_LOGIN_URL="https://<host-login-unico>/"
 export PAE_BASE_URL="https://<host-pae>"
 export PAE_AUTH_TIMEOUT_SECONDS="300"
+export SE_VNC_PASSWORD="<senha-forte-fornecida-fora-do-repositorio>"
 ```
 
 As duas URLs precisam usar HTTPS, não podem conter credenciais embutidas,
@@ -36,7 +38,9 @@ Chrome Nodes expõem o noVNC somente no loopback do host Docker:
 - Node 2: `http://127.0.0.1:7901/`
 
 Acesse a interface no próprio host ou por um túnel SSH autorizado. As portas
-não ficam publicadas em todas as interfaces de rede.
+não ficam publicadas em todas as interfaces de rede. A senha é injetada pela
+variável `SE_VNC_PASSWORD`; não use a senha padrão da imagem nem grave o valor
+no repositório.
 
 ## Escopo do teste
 
