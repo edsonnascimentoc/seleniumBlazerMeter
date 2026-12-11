@@ -43,12 +43,20 @@ jobs:
           manifest = Path("applications/pae/scenarios/taurus-pae-parallel.yml")
           data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
           script = Path(data["scenarios"]["pae_parallel_auth"]["script"])
+          compose = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf-8"))
 
           assert data["execution"][0]["executor"] == "selenium"
           assert data["execution"][0]["runner"] == "pytest"
           assert script.is_dir(), f"Diretório de testes não encontrado: {script}"
           assert list(script.glob("test_*.py")), "Nenhum teste pytest encontrado."
-          print("Taurus YAML e caminho modular PAE válidos.")
+          for service, host_port in (("chrome-node-1", "7900"), ("chrome-node-2", "7901")):
+              config = compose["services"][service]
+              assert any(f"127.0.0.1:{host_port}:7900" in str(port) for port in config.get("ports", []))
+              env = config.get("environment", {})
+              assert env.get("SE_START_XVFB") == "true"
+              assert env.get("SE_START_VNC") == "true"
+              assert env.get("SE_START_NO_VNC") == "true"
+          print("Taurus YAML, caminho modular PAE e acesso local noVNC válidos.")
           PY
 
       - name: Collect PAE tests without executing integration
